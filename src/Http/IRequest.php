@@ -128,9 +128,6 @@ interface IRequest
 	 */
 	function getRemoteAddress(): ?string;
 
-	#[\Deprecated(since: '3.4')]
-	function getRemoteHost(): ?string;
-
 	/**
 	 * Returns raw content of HTTP request body.
 	 */
