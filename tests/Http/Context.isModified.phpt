@@ -45,6 +45,13 @@ function createResponse(): IResponse
 		}
 
 
+		public function deleteHeader(string $name): static
+		{
+			unset($this->headers[$name]);
+			return $this;
+		}
+
+
 		public function setContentType(string $type, ?string $charset = null): static
 		{
 			return $this;
