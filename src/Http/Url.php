@@ -103,7 +103,7 @@ class Url implements \JsonSerializable
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.3.3')]
 	public function setUser(string $user): static
 	{
 		$this->user = $user;
@@ -111,14 +111,14 @@ class Url implements \JsonSerializable
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.3.3')]
 	public function getUser(): string
 	{
 		return $this->user;
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.3.3')]
 	public function setPassword(string $password): static
 	{
 		$this->password = $password;
@@ -126,7 +126,7 @@ class Url implements \JsonSerializable
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.3.3')]
 	public function getPassword(): string
 	{
 		return $this->password;
@@ -304,7 +304,7 @@ class Url implements \JsonSerializable
 	}
 
 
-	/** @deprecated use UrlScript::getBasePath() instead */
+	#[\Deprecated('use UrlScript::getBasePath() instead', since: '3.1')]
 	public function getBasePath(): string
 	{
 		$pos = strrpos($this->path, '/');
@@ -312,14 +312,14 @@ class Url implements \JsonSerializable
 	}
 
 
-	/** @deprecated use UrlScript::getBaseUrl() instead */
+	#[\Deprecated('use UrlScript::getBaseUrl() instead', since: '3.1')]
 	public function getBaseUrl(): string
 	{
 		return $this->getHostUrl() . $this->getBasePath();
 	}
 
 
-	/** @deprecated use UrlScript::getRelativeUrl() instead */
+	#[\Deprecated('use UrlScript::getRelativeUrl() instead', since: '3.1')]
 	public function getRelativeUrl(): string
 	{
 		return substr($this->getAbsoluteUrl(), strlen($this->getBaseUrl()));

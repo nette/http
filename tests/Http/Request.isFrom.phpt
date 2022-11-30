@@ -213,36 +213,3 @@ test('Referer plays no role', function () {
 	]);
 	Assert::true($request->isFrom(FetchSite::SameOrigin));
 });
-
-
-test('isSameSite() via Sec-Fetch-Site', function () {
-	foreach (['same-origin', 'same-site'] as $site) {
-		$request = new Http\Request(new Http\UrlScript, headers: ['Sec-Fetch-Site' => $site]);
-		Assert::true($request->isSameSite(), $site);
-	}
-
-	foreach (['cross-site', 'none'] as $site) {
-		$request = new Http\Request(new Http\UrlScript, headers: ['Sec-Fetch-Site' => $site]);
-		Assert::false($request->isSameSite(), $site);
-	}
-});
-
-
-test('isSameSite() via cookie fallback', function () {
-	$request = new Http\Request(new Http\UrlScript, cookies: [
-		Http\Helpers::StrictCookieName => '1',
-	]);
-	Assert::true($request->isSameSite());
-
-	$request = new Http\Request(new Http\UrlScript);
-	Assert::false($request->isSameSite());
-});
-
-
-test('isSameSite() via Origin fallback', function () {
-	$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: ['Origin' => 'http://example.com']);
-	Assert::true($request->isSameSite());
-
-	$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: ['Origin' => 'http://sub.example.com']);
-	Assert::false($request->isSameSite());
-});

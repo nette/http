@@ -466,7 +466,7 @@ class RequestFactory
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated('use fromGlobals()', since: '3.0.3')]
 	public function createHttpRequest(): Request
 	{
 		return $this->fromGlobals();
