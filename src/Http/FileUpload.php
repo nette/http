@@ -61,9 +61,7 @@ final class FileUpload
 	}
 
 
-	/**
-	 * @deprecated use getUntrustedName()
-	 */
+	#[\Deprecated('use getUntrustedName()', since: '3.1')]
 	public function getName(): string
 	{
 		return $this->name;
@@ -259,8 +257,8 @@ final class FileUpload
 
 	/**
 	 * Returns image file extension based on detected content type (without dot).
-	 * @deprecated use getSuggestedExtension()
 	 */
+	#[\Deprecated('use getSuggestedExtension()', since: '3.2.4')]
 	public function getImageFileExtension(): ?string
 	{
 		return $this->getSuggestedExtension();

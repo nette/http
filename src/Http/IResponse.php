@@ -139,7 +139,7 @@ interface IResponse
 		511 => 'Network Authentication Required',
 	];
 
-	/** @deprecated use Nette\Http\SameSite enum */
+	#[\Deprecated('use Nette\\Http\\SameSite enum', since: '3.4')]
 	public const
 		SameSiteLax = 'Lax',
 		SameSiteStrict = 'Strict',
@@ -149,13 +149,13 @@ interface IResponse
 	public const REASON_PHRASES = self::ReasonPhrases;
 
 	#[\Deprecated('use Nette\\Http\\SameSite enum', since: '3.2.1')]
-	public const SAME_SITE_LAX = self::SameSiteLax;
+	public const SAME_SITE_LAX = 'Lax';
 
 	#[\Deprecated('use Nette\\Http\\SameSite enum', since: '3.2.1')]
-	public const SAME_SITE_STRICT = self::SameSiteStrict;
+	public const SAME_SITE_STRICT = 'Strict';
 
 	#[\Deprecated('use Nette\\Http\\SameSite enum', since: '3.2.1')]
-	public const SAME_SITE_NONE = self::SameSiteNone;
+	public const SAME_SITE_NONE = 'None';
 
 	#[\Deprecated('use IResponse::S100_Continue', since: '3.2.1')]
 	public const S100_CONTINUE = self::S100_Continue;

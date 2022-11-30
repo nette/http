@@ -192,8 +192,8 @@ class Request implements IRequest
 
 	/**
 	 * Returns the referrer URL from the Referer header. Unreliable - clients may omit or spoof it.
-	 * @deprecated  use getOrigin()
 	 */
+	#[\Deprecated('use getOrigin()', since: '3.1.7')]
 	public function getReferer(): ?UrlImmutable
 	{
 		return isset($this->headers['referer'])
@@ -227,8 +227,8 @@ class Request implements IRequest
 	/**
 	 * Checks whether the request originated from your own site (same-site), i.e. it was not
 	 * triggered from a foreign website. Serves as a CSRF-like protection for forms and signals.
-	 * @deprecated use isFrom()
 	 */
+	#[\Deprecated('use isFrom()', since: '3.4')]
 	public function isSameSite(): bool
 	{
 		return $this->isFrom([FetchSite::SameSite, FetchSite::SameOrigin]);

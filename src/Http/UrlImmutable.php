@@ -80,7 +80,7 @@ class UrlImmutable implements \JsonSerializable
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.3.3')]
 	public function withUser(string $user): static
 	{
 		$dolly = clone $this;
@@ -90,14 +90,14 @@ class UrlImmutable implements \JsonSerializable
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.3.3')]
 	public function getUser(): string
 	{
 		return $this->user;
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.3.3')]
 	public function withPassword(string $password): static
 	{
 		$dolly = clone $this;
@@ -107,14 +107,14 @@ class UrlImmutable implements \JsonSerializable
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.3.3')]
 	public function getPassword(): string
 	{
 		return $this->password;
 	}
 
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.3.3')]
 	public function withoutUserInfo(): static
 	{
 		$dolly = clone $this;
