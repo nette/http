@@ -49,3 +49,55 @@ test('', function () {
 	Assert::same('172.16.0.1', $factory->fromGlobals()->getRemoteAddress());
 	Assert::same('real', $factory->fromGlobals()->getUrl()->getHost());
 });
+
+test('X-Forwarded-Host with port', function () {
+	$_SERVER = [
+		'REMOTE_ADDR' => '127.0.0.3',
+		'REMOTE_HOST' => 'localhost',
+		'HTTP_X_FORWARDED_FOR' => '23.75.45.200',
+		'HTTP_X_FORWARDED_HOST' => 'otherhost:8080',
+	];
+
+	$factory = new RequestFactory;
+	$factory->setProxy('127.0.0.3');
+	Assert::same('23.75.45.200', $factory->fromGlobals()->getRemoteAddress());
+
+	$url = $factory->fromGlobals()->getUrl();
+	Assert::same('otherhost', $url->getHost());
+	Assert::same(8080, $url->getPort());
+});
+
+test('X-Forwarded protocol and port', function () {
+	$_SERVER = [
+		'REMOTE_ADDR' => '127.0.0.3',
+		'HTTP_X_FORWARDED_FOR' => '23.75.45.200',
+		'HTTP_X_FORWARDED_HOST' => 'otherhost',
+		'HTTP_X_FORWARDED_PROTO' => 'https',
+		'HTTP_X_FORWARDED_PORT' => '8080',
+	];
+
+	$factory = new RequestFactory;
+	$factory->setProxy('127.0.0.3');
+
+	$url = $factory->fromGlobals()->getUrl();
+	Assert::same('https', $url->getScheme());
+	Assert::same('otherhost', $url->getHost());
+	Assert::same(8080, $url->getPort());
+});
+
+test('X-Forwarded-Host with multiple entries and port', function () {
+	$_SERVER = [
+		'REMOTE_ADDR' => '10.0.0.2', // proxy2
+		'REMOTE_HOST' => 'proxy2',
+		'HTTP_X_FORWARDED_FOR' => '123.123.123.123, not-ip.com, 172.16.0.1, 10.0.0.1',
+		'HTTP_X_FORWARDED_HOST' => 'fake, not-ip.com, real:8080, proxy1',
+	];
+
+	$factory = new RequestFactory;
+	$factory->setProxy(['10.0.0.1', '10.0.0.2']);
+	Assert::same('172.16.0.1', $factory->fromGlobals()->getRemoteAddress());
+
+	$url = $factory->fromGlobals()->getUrl();
+	Assert::same('real', $url->getHost());
+	Assert::same(8080, $url->getPort());
+});
