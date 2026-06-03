@@ -79,48 +79,11 @@ test('unknown header value matches nothing', function () {
 });
 
 
-test('no header, no cookie returns false', function () {
+test('no headers returns false', function () {
 	$request = new Http\Request(new Http\UrlScript);
 
 	Assert::false($request->isFrom(FetchSite::SameOrigin));
 	Assert::false($request->isFrom(FetchSite::CrossSite));
-});
-
-
-test('cookie fallback proves only "not cross-site"', function () {
-	$request = new Http\Request(new Http\UrlScript, cookies: [
-		Http\Helpers::StrictCookieName => '1',
-	]);
-
-	Assert::true($request->isFrom(FetchSite::SameOrigin));
-	Assert::true($request->isFrom(FetchSite::SameSite));
-	Assert::true($request->isFrom(FetchSite::None));
-	Assert::true($request->isFrom([FetchSite::SameOrigin, FetchSite::CrossSite]));
-	Assert::false($request->isFrom(FetchSite::CrossSite));
-});
-
-
-test('cookie fallback fails closed for dest & user', function () {
-	$request = new Http\Request(new Http\UrlScript, cookies: [
-		Http\Helpers::StrictCookieName => '1',
-	]);
-
-	// dest/user can't be proven by the cookie alone, so a stricter check must not pass
-	Assert::false($request->isFrom(FetchSite::SameOrigin, FetchDest::Document));
-	Assert::false($request->isFrom(FetchSite::SameOrigin, user: true));
-	Assert::false($request->isFrom(FetchSite::SameOrigin, user: false));
-});
-
-
-test('cookie fallback not used when Sec-Fetch-Site present', function () {
-	$request = new Http\Request(new Http\UrlScript, cookies: [
-		Http\Helpers::StrictCookieName => '1',
-	], headers: [
-		'Sec-Fetch-Site' => 'cross-site',
-	]);
-
-	Assert::false($request->isFrom(FetchSite::SameOrigin));
-	Assert::true($request->isFrom(FetchSite::CrossSite));
 });
 
 
@@ -184,32 +147,9 @@ test('Origin fallback not used when Sec-Fetch-Site present', function () {
 });
 
 
-test('cookie fallback works with any Origin', function () {
-	foreach (['http://example.com', 'http://evil.com', 'null'] as $origin) {
-		$request = new Http\Request(new Http\UrlScript('http://example.com/'), cookies: [
-			Http\Helpers::StrictCookieName => '1',
-		], headers: [
-			'Origin' => $origin,
-		]);
-
-		Assert::true($request->isFrom(FetchSite::SameOrigin), $origin);
-		Assert::true($request->isFrom(FetchSite::SameSite), $origin);
-		Assert::true($request->isFrom(FetchSite::None), $origin);
-		Assert::false($request->isFrom(FetchSite::CrossSite), $origin);
-	}
-});
-
-
 test('Referer plays no role', function () {
 	$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: [
 		'Referer' => 'http://example.com/',
 	]);
 	Assert::false($request->isFrom(FetchSite::SameOrigin));
-
-	$request = new Http\Request(new Http\UrlScript('http://example.com/'), cookies: [
-		Http\Helpers::StrictCookieName => '1',
-	], headers: [
-		'Referer' => 'http://evil.com/',
-	]);
-	Assert::true($request->isFrom(FetchSite::SameOrigin));
 });
