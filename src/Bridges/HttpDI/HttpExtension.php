@@ -32,6 +32,7 @@ class HttpExtension extends Nette\DI\CompilerExtension
 	{
 		return Expect::structure([
 			'proxy' => Expect::anyOf(Expect::arrayOf('string'), Expect::string()->castTo('array'))->firstIsDefault()->dynamic(),
+			'proxyHeaders' => Expect::anyOf('both', 'xForwarded', 'forwarded', 'none')->firstIsDefault(),
 			'headers' => Expect::arrayOf('scalar|null')->default([
 				'X-Powered-By' => 'Nette Framework 3',
 				'Content-Type' => 'text/html; charset=utf-8',
@@ -55,7 +56,11 @@ class HttpExtension extends Nette\DI\CompilerExtension
 
 		$builder->addDefinition($this->prefix('requestFactory'))
 			->setFactory(Nette\Http\RequestFactory::class)
-			->addSetup('setProxy', [$config->proxy]);
+			->addSetup('setProxy', [
+				$config->proxy,
+				$config->proxyHeaders === 'forwarded' || $config->proxyHeaders === 'both',
+				$config->proxyHeaders === 'xForwarded' || $config->proxyHeaders === 'both',
+			]);
 
 		$request = $builder->addDefinition($this->prefix('request'))
 			->setFactory('@Nette\Http\RequestFactory::fromGlobals');

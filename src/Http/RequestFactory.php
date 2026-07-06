@@ -36,6 +36,12 @@ class RequestFactory
 	/** @var string[] */
 	private $proxies = [];
 
+	/** @var bool */
+	private $forwarded = true;
+
+	/** @var bool */
+	private $xForwarded = true;
+
 
 	/** @return static */
 	public function setBinary(bool $binary = true)
@@ -46,12 +52,15 @@ class RequestFactory
 
 
 	/**
+	 * Sets the trusted proxies and which forwarding headers to trust from them ("Forwarded" and/or "X-Forwarded-*").
 	 * @param  string|string[]  $proxy
 	 * @return static
 	 */
-	public function setProxy($proxy)
+	public function setProxy($proxy, bool $forwarded = true, bool $xForwarded = true)
 	{
 		$this->proxies = (array) $proxy;
+		$this->forwarded = $forwarded;
+		$this->xForwarded = $xForwarded;
 		return $this;
 	}
 
@@ -290,9 +299,11 @@ class RequestFactory
 		});
 		if ($usingTrustedProxy) {
 			$remoteHost = null;
-			$remoteAddr = empty($_SERVER['HTTP_FORWARDED'])
-				? $this->useNonstandardProxy($url)
-				: $this->useForwardedProxy($url);
+			if ($this->forwarded && !empty($_SERVER['HTTP_FORWARDED'])) {
+				$remoteAddr = $this->useForwardedProxy($url);
+			} elseif ($this->xForwarded) {
+				$remoteAddr = $this->useNonstandardProxy($url);
+			}
 
 		} else {
 			$remoteHost = !empty($_SERVER['REMOTE_HOST']) ? $_SERVER['REMOTE_HOST'] : null;
