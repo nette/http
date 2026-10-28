@@ -53,8 +53,11 @@ class Context
 
 		} elseif ($ifNoneMatch !== null) {
 			$etag = $this->response->getHeader('ETag');
+			$weak = function (string $tags): string { // weak comparison per RFC 9110
+				return str_replace(' W/', ' ', ' ' . strtr($tags, ",\t", '  '));
+			};
 
-			if ($etag === null || strpos(' ' . strtr($ifNoneMatch, ",\t", '  '), ' ' . $etag) === false) {
+			if ($etag === null || strpos($weak($ifNoneMatch), $weak($etag)) === false) {
 				return true;
 
 			} else {
