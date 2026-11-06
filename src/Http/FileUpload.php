@@ -28,7 +28,7 @@ final class FileUpload
 {
 	use Nette\SmartObject;
 
-	/** @deprecated */
+	#[\Deprecated(since: '3.2.1')]
 	public const IMAGE_MIME_TYPES = ['image/gif', 'image/png', 'image/jpeg', 'image/webp'];
 
 	private readonly string $name;

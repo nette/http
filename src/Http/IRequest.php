@@ -25,25 +25,25 @@ interface IRequest
 		Patch = 'PATCH',
 		Options = 'OPTIONS';
 
-	/** @deprecated use IRequest::Get */
+	#[\Deprecated('use IRequest::Get', since: '3.2.1')]
 	public const GET = self::Get;
 
-	/** @deprecated use IRequest::Post */
+	#[\Deprecated('use IRequest::Post', since: '3.2.1')]
 	public const POST = self::Post;
 
-	/** @deprecated use IRequest::Head */
+	#[\Deprecated('use IRequest::Head', since: '3.2.1')]
 	public const HEAD = self::Head;
 
-	/** @deprecated use IRequest::Put */
+	#[\Deprecated('use IRequest::Put', since: '3.2.1')]
 	public const PUT = self::Put;
 
-	/** @deprecated use IRequest::Delete */
+	#[\Deprecated('use IRequest::Delete', since: '3.2.1')]
 	public const DELETE = self::Delete;
 
-	/** @deprecated use IRequest::Patch */
+	#[\Deprecated('use IRequest::Patch', since: '3.2.1')]
 	public const PATCH = self::Patch;
 
-	/** @deprecated use IRequest::Options */
+	#[\Deprecated('use IRequest::Options', since: '3.2.1')]
 	public const OPTIONS = self::Options;
 
 	/**

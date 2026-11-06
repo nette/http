@@ -261,7 +261,7 @@ class Request implements IRequest
 				&& $user === null
 				&& (
 					($sameOrigin && in_array(FetchSite::SameOrigin, $site, true))
-					|| ($notCrossSite && array_filter($site, fn(FetchSite $s) => $s !== FetchSite::CrossSite) !== [])
+					|| ($notCrossSite && array_any($site, fn(FetchSite $s) => $s !== FetchSite::CrossSite))
 				);
 		}
 
