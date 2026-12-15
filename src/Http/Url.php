@@ -23,7 +23,6 @@ use function defined, function_exists, ini_get, is_array, is_string, strlen;
  *     |               |
  *  hostUrl        authority
  * </pre>
- *
  * @property   string $scheme
  * @property   string $user
  * @property   string $password

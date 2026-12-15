@@ -14,7 +14,6 @@ use const ENT_IGNORE, ENT_QUOTES, PHP_SAPI;
 
 /**
  * Mutable HTTP response for setting status code, headers, cookies, and redirects.
- *
  * @property-read array<string,string> $headers
  */
 final class Response implements IResponse

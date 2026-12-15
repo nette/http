@@ -14,7 +14,6 @@ use function is_string;
 
 /**
  * Provides access to individual files that have been uploaded by a client.
- *
  * @property-read string $name
  * @property-read string $sanitizedName
  * @property-read string $untrustedFullPath

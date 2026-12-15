@@ -14,7 +14,6 @@ use function is_array;
 
 /**
  * HTTP extension for Nette DI.
- *
  * @property object{
  *     proxy: array<string>,
  *     proxyHeaders: string,

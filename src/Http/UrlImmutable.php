@@ -23,7 +23,6 @@ use function is_array, is_string;
  *     |               |
  *  hostUrl        authority
  * </pre>
- *
  * @property-read string $scheme
  * @property-read string $user
  * @property-read string $password
