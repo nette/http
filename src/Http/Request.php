@@ -13,7 +13,6 @@ use function count, func_num_args;
 
 /**
  * Immutable representation of an HTTP request with access to URL, headers, cookies, uploaded files, and body.
- *
  * @property-read UrlScript $url
  * @property-read array<string,mixed> $query
  * @property-read array<string,mixed> $post

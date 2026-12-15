@@ -14,7 +14,6 @@ use Nette\Schema\Expect;
 
 /**
  * Session extension for Nette DI.
- *
  * @property object{
  *     debugger: bool,
  *     autoStart: 'smart'|'always'|'never'|bool,

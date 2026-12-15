@@ -23,7 +23,6 @@ use function strlen;
  *                        |              |
  *                   scriptPath       pathInfo
  * </pre>
- *
  * @property-read string $scriptPath
  * @property-read string $basePath
  * @property-read string $relativePath
