@@ -37,9 +37,14 @@ from `setProxy()`. `getClient()` then chooses a branch: `Forwarded` (RFC 7239) v
 The nonstandard headers have no element structure, so the same-hop invariant
 cannot transfer wholesale:
 
-- **`X-Forwarded-For` + `X-Forwarded-Host`** act as parallel lists (each proxy
-  appends), so the host is read at the **same index** as the client `for` entry
-  and is skipped entirely without a valid client hop.
+- **`X-Forwarded-For` + `X-Forwarded-Host`** act as parallel lists **aligned from
+  the right**: each proxy appends to the end, while the client can prepend any
+  number of entries to either list. The host is therefore read at the same
+  distance from the *end* as the client `for` entry; the same index from the left
+  would let a client shift the lists by sending only `X-Forwarded-Host`. When the
+  host list is too short for that (an inner proxy passed it on without
+  appending), its first entry is used. Without a valid client hop the header is
+  skipped entirely.
 - **`X-Forwarded-Proto` / `X-Forwarded-Port`** carry no hop information (real
   proxies overwrite them rather than append), so they are applied **whenever the
   proxy is trusted**, independently of `X-Forwarded-For`. This is deliberate:
@@ -61,3 +66,8 @@ passed through. A proxy that manages only `X-Forwarded-For` but forwards a clien
 `Forwarded` unchanged would have that forged header trusted — which is exactly why
 the DI default ignores `Forwarded`, and why a trusted proxy **should strip
 forwarding headers it does not set** (noted by a comment in `getClient`).
+
+The same holds inside the `X-Forwarded-*` group, which is trusted as a whole: a
+proxy that appends `X-Forwarded-For` but neither sets nor strips
+`X-Forwarded-Host` lets the client choose the host, and no alignment of the lists
+can tell.

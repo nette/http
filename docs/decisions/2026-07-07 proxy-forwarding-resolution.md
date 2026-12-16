@@ -49,7 +49,8 @@ The original implementation had several flaws:
   `host`/`proto`. `null` is returned.
 - The `X-Forwarded-*` branch is **per-header trust**, because these headers have
   no element structure. `X-Forwarded-Host` parallels `X-Forwarded-For` (it is
-  read at the client hop's index and skipped without a valid client hop), but
+  read at the client hop's distance from the end, because the client can prepend
+  entries to either list, and skipped without a valid client hop), but
   `X-Forwarded-Proto`/`-Port` carry no hop information (real proxies overwrite
   them rather than append), so they are applied whenever the proxy is trusted,
   independently of `X-Forwarded-For` - the long-standing behavior since 2016,
@@ -95,6 +96,15 @@ closes the residual risk (see below) for anyone who knows what their proxy sets.
 - **Change the PHP `setProxy()` default to `xForwarded` too.** It would harden
   direct library calls as well, but break BC; hardening at the configuration
   level is enough.
+- **Always read the last `X-Forwarded-Host` entry.** Safe in more chains, but with
+  several appending proxies it is the internal name under which the outer proxy
+  addressed the inner one, not the host the client asked for.
+- **Ignore `X-Forwarded-Host` when it has fewer entries than there are trusted
+  hops.** It would break chains where the outer proxy sets the host and the inner
+  one passes it on, and close nothing.
+- **A switch to distrust `X-Forwarded-Host` alone.** It could not be the default,
+  as proxies that set the header need it, so it would help only those who know
+  about the problem, and they can strip the header on the server.
 
 ## Residual risk
 
@@ -102,7 +112,8 @@ The trust model believes whichever forwarding header the request carries.
 Deciding by presence (`Forwarded` takes precedence over `X-Forwarded-For`) cannot
 tell a header set by the proxy from one forged by the client. If the proxy manages
 only `X-Forwarded-For` and passes the client's `Forwarded` through unchanged, that
-passed-through `Forwarded` is used and trusted.
+passed-through `Forwarded` is used and trusted. Likewise a client's
+`X-Forwarded-Host` passed through by a proxy that manages only `X-Forwarded-For`.
 
 This **cannot be solved by parsing** and applies equally to Symfony/Laravel. It is
 addressed by the header-selection configuration (above): the DI default

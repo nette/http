@@ -9,7 +9,7 @@ namespace Nette\Http;
 
 use Nette;
 use Nette\Utils\{Arrays, Strings};
-use function function_exists, in_array, ini_get, is_array, is_string, sprintf, strlen;
+use function count, function_exists, in_array, ini_get, is_array, is_string, sprintf, strlen;
 use const PHP_SAPI;
 
 
@@ -407,14 +407,18 @@ class RequestFactory
 			return null;
 		}
 
-		$clientHop = $this->findClientHop(array_map(trim(...), explode(',', $_SERVER['HTTP_X_FORWARDED_FOR'])));
+		$addresses = array_map(trim(...), explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']));
+		$clientHop = $this->findClientHop($addresses);
 		if ($clientHop === null) {
 			return null;
 		}
 
 		if (!empty($_SERVER['HTTP_X_FORWARDED_HOST'])) {
+			// aligned from the right, as the client can prepend entries to either list;
+			// the list is shorter when a trusted proxy passes it on without appending
 			$hosts = explode(',', $_SERVER['HTTP_X_FORWARDED_HOST']);
-			if (isset($hosts[$clientHop[0]]) && ($pair = $this->parseHostAndPort(trim($hosts[$clientHop[0]])))) {
+			$index = max(0, count($hosts) - (count($addresses) - $clientHop[0]));
+			if ($pair = $this->parseHostAndPort(trim($hosts[$index]))) {
 				$url->setHost($pair[0]);
 				if (isset($pair[1])) {
 					$url->setPort($pair[1]);
