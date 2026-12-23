@@ -38,6 +38,12 @@ composer require nette/http
 It requires PHP version 8.4 and supports PHP up to 8.6.
 
 
+Supported Versions
+------------------
+
+Version **3.4** is supported. Versions 3.3 and older have reached their end of support and receive no further fixes.
+
+
 HTTP Request
 ============
 
