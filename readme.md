@@ -1,6 +1,9 @@
 Nette HTTP Component
 ====================
 
+> [!WARNING]
+> Version 3.0 has not been supported since 9/2021. Please upgrade to the [latest version](https://github.com/nette/http).
+
 [![Downloads this Month](https://img.shields.io/packagist/dm/nette/http.svg)](https://packagist.org/packages/nette/http)
 [![Tests](https://github.com/nette/http/workflows/Tests/badge.svg?branch=master)](https://github.com/nette/http/actions)
 [![Tests Windows](https://ci.appveyor.com/api/projects/status/github/nette/http?branch=master&svg=true)](https://ci.appveyor.com/project/dg/http/branch/master)
