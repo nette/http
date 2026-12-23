@@ -1,6 +1,9 @@
 Nette HTTP Component
 ====================
 
+> [!WARNING]
+> Version 2.2 has not been supported since 6/2016. Please upgrade to the [latest version](https://github.com/nette/http).
+
 [![Downloads this Month](https://img.shields.io/packagist/dm/nette/http.svg)](https://packagist.org/packages/nette/http)
 [![Build Status](https://travis-ci.org/nette/http.svg?branch=v2.2)](https://travis-ci.org/nette/http)
 
