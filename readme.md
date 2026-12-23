@@ -1,6 +1,9 @@
 Nette HTTP Component
 ====================
 
+> [!WARNING]
+> Version 2.4 has not been supported since 11/2020. Please upgrade to the [latest version](https://github.com/nette/http).
+
 HTTP request and response are encapsulated in `Nette\Http\Request` and `Nette\Http\Response` objects which offer comfortable API and also act as
 sanitization filter.
 
