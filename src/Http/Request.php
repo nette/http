@@ -235,8 +235,8 @@ class Request implements IRequest
 
 	/**
 	 * Checks whether the request matches the given Sec-Fetch-Site, Sec-Fetch-Dest and Sec-Fetch-User values.
-	 * Without Sec-Fetch-Site (sent only over HTTPS and to localhost), $site is verified by the Origin header
-	 * and a condition on $dest or $user is never met.
+	 * Without Sec-Fetch-Site (sent only over HTTPS and to localhost), only SameOrigin can be confirmed, by the Origin
+	 * header or Referer if there is no Origin, and a condition on $dest or $user is never met.
 	 * @param  FetchSite|list<FetchSite>  $site
 	 * @param  FetchDest|list<FetchDest>|null  $dest
 	 */
@@ -253,10 +253,12 @@ class Request implements IRequest
 		$dest = $dest === null || is_array($dest) ? $dest : [$dest];
 
 		if ($siteHeader === null) { // sent only over HTTPS and to localhost, Safari < 16.4 never sends it
+			$source = $this->headers['origin'] ?? $this->headers['referer'] ?? '';
 			return $dest === null
 				&& $user === null
 				&& in_array(FetchSite::SameOrigin, $site, true)
-				&& ($this->headers['origin'] ?? null) === $this->url->getHostUrl();
+				&& $this->url->getHost() !== '' // without a host, any source would match
+				&& str_starts_with($source . '/', $this->url->getHostUrl() . '/');
 		}
 
 		$actualSite = FetchSite::tryFrom($siteHeader);

@@ -77,24 +77,20 @@ explicit `path` defaults the domain to `''` (not `$cookieDomain`).
 `Request::isFrom($site, $dest, $user)` checks the `Sec-Fetch-Site` /
 `Sec-Fetch-Dest` / `Sec-Fetch-User` headers against the `FetchSite` / `FetchDest`
 enums. Safari < 16.4 never sends them, and **over plain `http://` (except to
-localhost) they are missing in every browser**. Two weaker witnesses are then asked
-in turn:
+localhost) they are missing in every browser**. Then the `Origin` header, or
+`Referer` when there is no `Origin` at all, is compared with the origin of the
+requested URL: a match confirms `SameOrigin`, everything else is `false`, including
+any query with a `$dest`/`$user` constraint. Two traps:
 
-1. an `Origin` header equal to the origin of the requested URL confirms
-   `SameOrigin`. It comes with every POST, but browsers omit it on a same-origin GET;
-2. the `SameSite=Strict` `_nss` cookie (`Helpers::StrictCookieName`) confirms only a
-   non-cross-site request: `true` when the asked-for sites include something other
-   than `CrossSite`. A different `Origin` does not overrule it.
+- browsers omit `Origin` on a same-origin GET, so **a signal called by a link stands
+  on `Referer` alone**;
+- `Origin: null` (a sandboxed page, `Referrer-Policy: no-referrer`) is a present
+  header, so it does not fall through to `Referer`.
 
-With a `$dest`/`$user` constraint the answer is `false`, neither witness can tell.
-`Helpers::initCookie()` sends `_nss` only in response to a request without
-`Sec-Fetch-Site`. **It is called by `HttpExtension`, so outside the framework there
-is no cookie** and only `Origin` works: a standalone POST form passes, a GET does not,
-nor does a form on a page with `Referrer-Policy: no-referrer`, which sends
-`Origin: null`.
-`isSameSite()` is deprecated sugar for
-`isFrom([FetchSite::SameSite, FetchSite::SameOrigin])`. The reasoning is in the
-decision `csrf-sec-fetch`.
+The comparison relies on the detected URL, so a proxy that changes `Host` has to be
+configured as trusted. `isSameSite()` is deprecated sugar for
+`isFrom([FetchSite::SameSite, FetchSite::SameOrigin])`. The reasoning and the
+consequences are in the decision `csrf-sec-fetch`.
 
 `getOrigin()` returns a `UrlImmutable` (scheme + host + port) from the `Origin`
 header, or `null` when the header is absent or malformed (including the literal

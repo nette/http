@@ -2,9 +2,9 @@
 
 ## Status
 
-Accepted. Implemented in branch `v3.4` (released in 3.4.0): `Request::isFrom()`,
-the `FetchSite` and `FetchDest` enums in `src/Http/enums.php`, and a fallback in
-`Helpers::initCookie()`. The `Origin` header takes part in the fallback since 3.4.4.
+Accepted. `Request::isFrom()` and the `FetchSite` and `FetchDest` enums in
+`src/Http/enums.php` came with 3.4.0. In 4.0 there is no `_nss` cookie; requests
+without the headers are judged by `Origin` and `Referer`.
 
 ## Context
 
@@ -43,21 +43,18 @@ set by JavaScript or extensions and are stateless. Two gaps remain:
   come from my origin and was it user-initiated?" =
   `isFrom(FetchSite::SameOrigin, user: true)`.
 - **Fallback for requests without `Sec-Fetch-Site`** (plain `http://`, Safari
-  < 16.4). `isFrom()` asks two witnesses in turn:
-  1. an `Origin` header equal to the origin of the requested URL proves
-     `SameOrigin`. Browsers send it with every POST and a foreign page cannot forge
-     it. It needs no cooperation of the application, so it also covers standalone
-     forms of nette/forms, where nobody sends the cookie;
-  2. the `_nss` cookie proves only that the request is not cross-site, so it
-     answers true when the requested values include something other than
-     `CrossSite`. It covers signals called by a link, because browsers omit
-     `Origin` on a same-origin GET.
-
-  Neither can determine `$dest` and `$user`; when they are given, the answer is
-  `false`.
-- **The `_nss` cookie is sent only in response to a request without
-  `Sec-Fetch-Site`** by `Helpers::initCookie()`, which `HttpExtension` calls. Over
-  HTTPS, modern browsers do not receive the cookie.
+  < 16.4): the `Origin` header, or `Referer` when there is no `Origin` at all, is
+  compared with the origin of the requested URL. A match proves `SameOrigin`,
+  anything else is `false`.
+  - `Origin` comes with every POST, so it covers forms. **Browsers omit it on a
+    same-origin GET, so signals called by a link stand on `Referer` alone.**
+  - A foreign page can forge neither. It can only suppress them, and then the
+    request is refused.
+  - `Origin: null` is a present header, `Referer` does not replace it.
+  - `$dest` and `$user` cannot be determined this way; when they are given, the
+    answer is `false`.
+- **There is no cookie.** In 3.x, a `SameSite=Strict` cookie `_nss` stood behind the
+  headers.
 - **`isSameSite()` is deprecated** and delegates to
   `isFrom([FetchSite::SameSite, FetchSite::SameOrigin])`.
 - Automatic protection of forms and signals on top of `isFrom()` is built by
@@ -75,9 +72,10 @@ set by JavaScript or extensions and are stateless. Two gaps remain:
 - **Check the `Origin`/`Referer` headers as the primary mechanism.** `Origin` is
   not sent on same-origin GET, `Referer` is often suppressed by policies and
   clients; Sec-Fetch is designed exactly for this purpose and covers all requests.
-- **Use `Referer` in the fallback of 3.4.** After a redirect through a foreign site
-  it still names the original page, whereas Firefox withholds the strict cookie, so
-  it would weaken a check that the cookie does better.
+- **Keep the cookie for plain `http://`.** It would work even where `Referer` is
+  suppressed, but it lets through requests from other ports and subdomains, puts a
+  Set-Cookie into every response and has to be sent by somebody, which a
+  standalone form cannot do once the output has started.
 
 ## Consequences (BC)
 
@@ -86,9 +84,16 @@ set by JavaScript or extensions and are stateless. Two gaps remain:
   let it pass as same-site. Code relying on the old behavior must explicitly add
   `FetchSite::None`.
 - `isFrom(FetchSite::SameOrigin)` is stricter than the old cookie check: it
-  requires an exact match of scheme, host and port. The cookie in the fallback
-  does not: over plain `http://` it still lets through another port or subdomain.
+  requires an exact match of scheme, host and port.
 - `isSameSite()` keeps working (deprecated), but its semantics change per the
   points above - subdomain attacks can now be excluded by choosing `SameOrigin`.
-- Browsers with Sec-Fetch stop receiving the `_nss` cookie; the response is
-  cleaner by one Set-Cookie header.
+- **Over plain `http://`, a page with `Referrer-Policy: no-referrer` can neither
+  submit a form nor call a signal**: the browser sends `Origin: null` and no
+  `Referer`. The same holds for a link to a signal with `rel="noreferrer"`. The way
+  out is HTTPS, another policy (`same-origin`, `strict-origin-when-cross-origin`),
+  or a host under `.localhost` for development.
+- Over plain `http://`, a link that leads through a redirect of a foreign site back
+  to a signal passes, because `Referer` still names the original page. Over HTTPS,
+  `Sec-Fetch-Site` catches it.
+- The comparison needs the right URL: behind a proxy that changes `Host`, the proxy
+  must be configured as trusted, otherwise requests over plain `http://` fail.

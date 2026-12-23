@@ -80,61 +80,116 @@ test('unknown header value matches nothing', function () {
 
 
 test('no headers returns false', function () {
-	$request = new Http\Request(new Http\UrlScript);
+	foreach (['/', 'http://example.com/'] as $url) {
+		$request = new Http\Request(new Http\UrlScript($url));
 
-	Assert::false($request->isFrom(FetchSite::SameOrigin));
-	Assert::false($request->isFrom(FetchSite::CrossSite));
+		Assert::false($request->isFrom(FetchSite::SameOrigin), $url);
+		Assert::false($request->isFrom(FetchSite::CrossSite), $url);
+	}
 });
 
 
-test('Origin fallback proves only same-origin', function () {
-	$request = new Http\Request(new Http\UrlScript('http://example.com:8080/path'), headers: [
-		'Origin' => 'http://example.com:8080',
-	]);
+test('Origin & Referer fallback proves only same-origin', function () {
+	$cases = [
+		['Origin' => 'http://example.com:8080'],
+		['Referer' => 'http://example.com:8080/'],
+		['Referer' => 'http://example.com:8080/page?id=1'],
+	];
 
-	Assert::true($request->isFrom(FetchSite::SameOrigin));
-	Assert::true($request->isFrom([FetchSite::CrossSite, FetchSite::SameOrigin]));
-	Assert::false($request->isFrom(FetchSite::SameSite));
-	Assert::false($request->isFrom(FetchSite::None));
-	Assert::false($request->isFrom(FetchSite::CrossSite));
+	foreach ($cases as $headers) {
+		$request = new Http\Request(new Http\UrlScript('http://example.com:8080/path'), headers: $headers);
+
+		Assert::true($request->isFrom(FetchSite::SameOrigin));
+		Assert::true($request->isFrom([FetchSite::CrossSite, FetchSite::SameOrigin]));
+		Assert::false($request->isFrom(FetchSite::SameSite));
+		Assert::false($request->isFrom(FetchSite::None));
+		Assert::false($request->isFrom(FetchSite::CrossSite));
+	}
 });
 
 
-test('Origin fallback requires the origin of the URL', function () {
+test('Origin & Referer fallback requires the origin of the URL', function () {
 	$cases = [
 		['http://example.com/', 'http://evil.com'],
+		['http://example.com/', 'http://example.com.evil.com'],
+		['http://example.com/', 'http://example.com@evil.com'],
 		['http://example.com/', 'http://example.com:8080'],
 		['http://example.com:8080/', 'http://example.com'],
 		['http://example.com/', 'https://example.com'],
 		['https://example.com/', 'http://example.com'],
 		['http://example.com/', 'http://sub.example.com'],
 		['http://sub.example.com/', 'http://example.com'],
-		['http://example.com/', 'null'],
 	];
 
-	foreach ($cases as [$url, $origin]) {
-		$request = new Http\Request(new Http\UrlScript($url), headers: ['Origin' => $origin]);
-		Assert::false($request->isFrom(FetchSite::SameOrigin), "$origin -> $url");
+	foreach ($cases as [$url, $source]) {
+		$request = new Http\Request(new Http\UrlScript($url), headers: ['Origin' => $source]);
+		Assert::false($request->isFrom(FetchSite::SameOrigin), "Origin $source -> $url");
+
+		$request = new Http\Request(new Http\UrlScript($url), headers: ['Referer' => $source . '/']);
+		Assert::false($request->isFrom(FetchSite::SameOrigin), "Referer $source/ -> $url");
 	}
 });
 
 
-test('Origin fallback fails closed for dest & user', function () {
+test('Referer is ignored when Origin is present', function () {
+	foreach (['http://evil.com', 'null', ''] as $origin) {
+		$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: [
+			'Origin' => $origin,
+			'Referer' => 'http://example.com/',
+		]);
+		Assert::false($request->isFrom(FetchSite::SameOrigin), $origin);
+	}
+
 	$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: [
 		'Origin' => 'http://example.com',
+		'Referer' => 'http://evil.com/',
 	]);
-
-	Assert::false($request->isFrom(FetchSite::SameOrigin, FetchDest::Document));
-	Assert::false($request->isFrom(FetchSite::SameOrigin, user: true));
-	Assert::false($request->isFrom(FetchSite::SameOrigin, user: false));
+	Assert::true($request->isFrom(FetchSite::SameOrigin));
 });
 
 
-test('Origin fallback not used when Sec-Fetch-Site present', function () {
+test('malformed Origin & Referer match nothing', function () {
+	foreach (['', 'garbage', '/', 'http:', 'http://', 'http:///path', 'http://example.com:port', "\xFF\x00"] as $value) {
+		foreach (['Origin', 'Referer'] as $header) {
+			$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: [$header => $value]);
+			Assert::false($request->isFrom(FetchSite::SameOrigin), "$header: $value");
+		}
+	}
+});
+
+
+test('nothing matches a URL without host', function () { // the Host header is missing or invalid
+	$url = new Http\UrlScript('http://example.com/')->withHost('');
+	foreach ([
+		[],
+		['Origin' => 'http://evil.com'],
+		['Referer' => 'http://evil.com/'],
+		['Origin' => ''],
+		['Origin' => 'http:'],
+	] as $headers) {
+		$request = new Http\Request($url, headers: $headers);
+		Assert::false($request->isFrom(FetchSite::SameOrigin));
+	}
+});
+
+
+test('Origin & Referer fallback fails closed for dest & user', function () {
+	foreach (['Origin' => 'http://example.com', 'Referer' => 'http://example.com/'] as $header => $value) {
+		$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: [$header => $value]);
+
+		Assert::false($request->isFrom(FetchSite::SameOrigin, FetchDest::Document), $header);
+		Assert::false($request->isFrom(FetchSite::SameOrigin, user: true), $header);
+		Assert::false($request->isFrom(FetchSite::SameOrigin, user: false), $header);
+	}
+});
+
+
+test('Origin & Referer fallback not used when Sec-Fetch-Site present', function () {
 	foreach (['cross-site', 'garbage'] as $site) {
 		$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: [
 			'Sec-Fetch-Site' => $site,
 			'Origin' => 'http://example.com',
+			'Referer' => 'http://example.com/',
 		]);
 		Assert::false($request->isFrom(FetchSite::SameOrigin), $site);
 	}
@@ -142,14 +197,7 @@ test('Origin fallback not used when Sec-Fetch-Site present', function () {
 	$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: [
 		'Sec-Fetch-Site' => 'same-origin',
 		'Origin' => 'http://evil.com',
+		'Referer' => 'http://evil.com/',
 	]);
 	Assert::true($request->isFrom(FetchSite::SameOrigin));
-});
-
-
-test('Referer plays no role', function () {
-	$request = new Http\Request(new Http\UrlScript('http://example.com/'), headers: [
-		'Referer' => 'http://example.com/',
-	]);
-	Assert::false($request->isFrom(FetchSite::SameOrigin));
 });
