@@ -117,8 +117,8 @@ final class Helpers
 
 
 	/**
-	 * Sends the SameSite=Strict cookie used as a fallback for detecting same-site requests
-	 * in browsers that don't support the Sec-Fetch-Site header (Safari < 16.4).
+	 * Sends the SameSite=Strict cookie used as a fallback for detecting same-site requests without
+	 * the Sec-Fetch-Site header (sent only over HTTPS and to localhost, Safari < 16.4 never sends it).
 	 */
 	public static function initCookie(IRequest $request, IResponse $response): void
 	{

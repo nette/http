@@ -237,7 +237,8 @@ class Request implements IRequest
 
 	/**
 	 * Checks whether the request matches the given Sec-Fetch-Site, Sec-Fetch-Dest and Sec-Fetch-User values.
-	 * Falls back to the SameSite=Strict cookie in browsers without Sec-Fetch (Safari < 16.4)
+	 * Without Sec-Fetch-Site (sent only over HTTPS and to localhost), $site is verified by the Origin header
+	 * or the SameSite=Strict cookie, and a condition on $dest or $user is never met.
 	 * @param  FetchSite|list<FetchSite>  $site
 	 * @param  FetchDest|list<FetchDest>|null  $dest
 	 */
@@ -253,11 +254,15 @@ class Request implements IRequest
 		$site = is_array($site) ? $site : [$site];
 		$dest = $dest === null || is_array($dest) ? $dest : [$dest];
 
-		if ($siteHeader === null) { // fallback for browsers without Sec-Fetch (Safari < 16.4)
+		if ($siteHeader === null) { // sent only over HTTPS and to localhost, Safari < 16.4 never sends it
+			$sameOrigin = ($this->headers['origin'] ?? null) === $this->url->getHostUrl();
+			$notCrossSite = isset($this->cookies[Helpers::StrictCookieName]);
 			return $dest === null
 				&& $user === null
-				&& isset($this->cookies[Helpers::StrictCookieName])
-				&& array_filter($site, fn(FetchSite $s) => $s !== FetchSite::CrossSite) !== [];
+				&& (
+					($sameOrigin && in_array(FetchSite::SameOrigin, $site, true))
+					|| ($notCrossSite && array_filter($site, fn(FetchSite $s) => $s !== FetchSite::CrossSite) !== [])
+				);
 		}
 
 		$actualSite = FetchSite::tryFrom($siteHeader);

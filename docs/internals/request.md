@@ -76,14 +76,25 @@ explicit `path` defaults the domain to `''` (not `$cookieDomain`).
 
 `Request::isFrom($site, $dest, $user)` checks the `Sec-Fetch-Site` /
 `Sec-Fetch-Dest` / `Sec-Fetch-User` headers against the `FetchSite` / `FetchDest`
-enums. When `Sec-Fetch-Site` is absent (Safari < 16.4), it falls back to the
-presence of the `SameSite=Strict` `_nss` cookie (`Helpers::StrictCookieName`) —
-but the fallback can only confirm a non-cross-site request: it answers `true` only
-when the cookie is present, the asked-for sites include something other than
-`CrossSite`, and **no `$dest`/`$user` constraint was given** (those force `false`).
-`Helpers::initCookie()` sends `_nss` only to browsers that did not send
-`Sec-Fetch-Site`. `isSameSite()` is deprecated sugar for
-`isFrom([FetchSite::SameSite, FetchSite::SameOrigin])`.
+enums. Safari < 16.4 never sends them, and **over plain `http://` (except to
+localhost) they are missing in every browser**. Two weaker witnesses are then asked
+in turn:
+
+1. an `Origin` header equal to the origin of the requested URL confirms
+   `SameOrigin`. It comes with every POST, but browsers omit it on a same-origin GET;
+2. the `SameSite=Strict` `_nss` cookie (`Helpers::StrictCookieName`) confirms only a
+   non-cross-site request: `true` when the asked-for sites include something other
+   than `CrossSite`. A different `Origin` does not overrule it.
+
+With a `$dest`/`$user` constraint the answer is `false`, neither witness can tell.
+`Helpers::initCookie()` sends `_nss` only in response to a request without
+`Sec-Fetch-Site`. **It is called by `HttpExtension`, so outside the framework there
+is no cookie** and only `Origin` works: a standalone POST form passes, a GET does not,
+nor does a form on a page with `Referrer-Policy: no-referrer`, which sends
+`Origin: null`.
+`isSameSite()` is deprecated sugar for
+`isFrom([FetchSite::SameSite, FetchSite::SameOrigin])`. The reasoning is in the
+decision `csrf-sec-fetch`.
 
 `getOrigin()` returns a `UrlImmutable` (scheme + host + port) from the `Origin`
 header, or `null` when the header is absent or malformed (including the literal
