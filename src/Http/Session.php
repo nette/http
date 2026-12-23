@@ -9,6 +9,7 @@ namespace Nette\Http;
 
 use Nette;
 use function function_exists, is_array, is_string;
+use const PHP_SAPI;
 
 
 /**
@@ -106,6 +107,8 @@ class Session
 			session_write_close();
 			throw $e;
 		}
+
+		$this->resendCookies();
 
 		if ($mustExists && $this->request->getCookie(session_name()) !== session_id()) {
 			// PHP regenerated the ID which means that the session did not exist and cookie was invalid
@@ -249,12 +252,30 @@ class Session
 			}
 
 			session_regenerate_id(delete_old_session: true);
+			$this->resendCookies();
 
 		} else {
 			session_id(session_create_id() ?: throw new Nette\InvalidStateException('Failed to create session ID.'));
 		}
 
 		$this->regenerated = true;
+	}
+
+
+	/**
+	 * Makes Apache forget the session cookie that PHP has replaced: as its module, PHP only drops it from its own list.
+	 */
+	private function resendCookies(): void
+	{
+		if (PHP_SAPI !== 'apache2handler' || headers_sent()) {
+			return;
+		}
+
+		$cookies = array_filter(headers_list(), fn($header) => stripos($header, 'Set-Cookie:') === 0);
+		header_remove('Set-Cookie');
+		foreach ($cookies as $cookie) {
+			header($cookie, replace: false);
+		}
 	}
 
 

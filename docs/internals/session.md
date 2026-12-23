@@ -8,7 +8,10 @@ they **win over user-supplied options**. And `use_strict_mode` is backed at
 runtime: on start, a fresh (empty) session whose id came from the client's cookie
 is `regenerateId()`d to guarantee the id was actually created by the server, not
 injected. `regenerateId()` is also the public hook to rotate the id after a
-privilege change (e.g. login); it is idempotent per request.
+privilege change (e.g. login); it is idempotent per request. Under
+`apache2handler`, all `Set-Cookie` headers are resent after every start and
+regeneration (`resendCookies()`), because PHP does not tell Apache that it has
+replaced the session cookie.
 
 ## Smart auto-start is lazy on the write side
 
