@@ -233,7 +233,8 @@ class Request implements IRequest
 	 */
 	public function isSameSite(): bool
 	{
-		return isset($this->cookies[Helpers::StrictCookieName]);
+		return isset($this->cookies[Helpers::StrictCookieName])
+			&& $this->getHeader('Sec-Fetch-Site') !== 'cross-site'; // the cookie can be planted over plain http://
 	}
 
 
