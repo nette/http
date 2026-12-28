@@ -26,15 +26,6 @@
 - **Changed** a numeric `$expire` passed to `Nette\Http\Response::setCookie()`, `Nette\Http\Response::setExpiration()`, `Nette\Http\Session::setExpiration()` and `Nette\Http\SessionSection::setExpiration()` is a relative number of seconds up to 1e9; previously a number above roughly 31.5 million was taken as an absolute Unix timestamp; passing a value of 1e9 or more triggers `E_USER_DEPRECATED`, pass a relative number of seconds or a `\DateTimeInterface` instead (a9ba7324)
 - **Changed** the strict `_nss` cookie is sent only when the request carries no `Sec-Fetch-Site` header; previously it was resent with every response (00a4f7ba)
 
-## 3.3.6
-
-- **Changed** `Nette\Http\Request::isSameSite()` returns `false` when the browser sends `Sec-Fetch-Site: cross-site`, even if the strict `_nss` cookie is present; previously the cookie alone decided (79001642)
-- **Config** `http.proxyHeaders`: the new option chooses which forwarding headers of a trusted proxy are honored and its default is `xForwarded`; previously the `Forwarded` header was honored too and took precedence, set `proxyHeaders: forwarded` or `proxyHeaders: both` if your proxy sends it; also in 3.4.1 (91a38c17)
-
-## 3.3.5
-
-- **Changed** `Nette\Http\Request::getRemoteAddress()` returns `null` behind a trusted proxy when the forwarded client value is not a valid IP address; previously the raw non-IP string was returned, and the client address in the `Forwarded` header is now taken as the rightmost hop left after stripping trailing trusted proxies instead of the leftmost value; also in 3.4.1 (ff0b3aea)
-
 ## 3.3.4
 
 - **Changed** `Nette\Http\FileUpload::getContents()` throws `Nette\IOException` when the file cannot be read; previously the call failed with a `TypeError` (f538ad68)
@@ -83,6 +74,13 @@
 - **Changed** `Nette\Http\Context`, `Nette\Http\RequestFactory`, `Nette\Http\Session` and `Nette\Http\SessionSection` no longer use `Nette\SmartObject`, so access to an undeclared property or method raises a plain PHP error instead of `Nette\MemberAccessException` (862e4437)
 - **Config** `session.cookieSamesite`: the value `true` is rejected by the schema, use `'Lax'`; previously `true` was translated to `'Lax'` (28b9928a)
 - **Config** `session.cookieSecure`: the key is silently ignored, use `http.cookieSecure`; previously it was forwarded there together with an `E_USER_DEPRECATED` notice (28b9928a)
+
+## 3.2.5
+
+- **Changed** `Nette\Http\Request::getRemoteAddress()` returns `null` behind a trusted proxy when the forwarded client value is not a valid IP address; previously the raw non-IP string was returned, and the client address in the `Forwarded` header is now taken as the rightmost hop left after stripping trailing trusted proxies instead of the leftmost value; also in 3.3.5, 3.4.1 (f2578138)
+- **Changed** `Nette\Http\Request::isSameSite()` returns `false` when the browser sends `Sec-Fetch-Site: cross-site`, even if the strict `_nss` cookie is present; previously the cookie alone decided; also in 3.3.6 (0526c3ad)
+- **Config** `http.proxyHeaders`: the new option chooses which forwarding headers of a trusted proxy are honored and its default is `xForwarded`; previously the `Forwarded` header was honored too and took precedence, set `proxyHeaders: forwarded` or `proxyHeaders: both` if your proxy sends it; also in 3.3.6, 3.4.1 (1656db67)
+
 ## 3.2.4
 
 - **Renamed** `Nette\Http\FileUpload::getImageFileExtension()` → `Nette\Http\FileUpload::getSuggestedExtension()`; the old name is silently deprecated (d7cc833e)
